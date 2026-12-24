@@ -90,27 +90,31 @@ button:disabled{opacity:.65;cursor:wait}
 /* מחשב: הכול במסך אחד */
 @media(min-width:861px){
   .top .w{padding-block:7px}.lock{height:58px}.emb{height:34px}
-  .hero,.hero.hero{--u:clamp(.54px,.088vh,.84px);min-height:min(calc(100vh - 134px),800px);padding-block:26px calc(var(--u)*372)}
+  .hero,.hero.hero{--u:clamp(.54px,.078vh,.8px);min-height:min(calc(76vh - 72px),740px);padding-block:26px calc(var(--u)*330)}
   .hero::after{content:"";position:absolute;z-index:-1;top:90px;right:-210px;width:590px;height:300px;background:radial-gradient(closest-side,rgba(1,45,112,.72),rgba(1,45,112,.6) 55%,rgba(1,45,112,0));pointer-events:none}
   .hero{--dx:30px}
   h1{font-size:60px;line-height:1}
   h1 span{margin-top:6px;font-size:31px}
   .intro{margin-top:10px;font-size:18px;line-height:1.4}
   .when{margin-top:12px;line-height:1.2}.when b{font-size:32px}.when span{font-size:21px}
-  .card,.card.card{grid-row:1;margin-block:24px;padding:18px 26px 20px;border-radius:16px}
+  .grid{--over:clamp(70px,13vh,130px)}
+  .card,.card.card{grid-row:1;align-self:end;margin-block:22px calc(var(--over)*-1);box-shadow:0 10px 26px rgba(11,42,102,.16);padding:18px 26px 20px;border-radius:16px}
   .card h2{font-size:25px}
   .card .lead{margin:2px 0 8px;font-size:16px}
-  .f{margin-bottom:9px}label{margin-bottom:3px;font-size:16px}
-  input,select{height:40px;font-size:17px}
+  .f{margin-bottom:clamp(9px,1.4vh,15px)}label{margin-bottom:3px;font-size:16px}
+  input,select{height:clamp(40px,5.1vh,50px);font-size:17px}
   .e{margin-top:2px;font-size:14px}
   button{height:46px;margin-top:4px;font-size:18px}
-  .about,.about.about{grid-column:1/-1;display:flex;align-items:baseline;gap:28px;padding-block:14px 16px}
-  .about h2{flex:none;font-size:24px}
-  .about p,.about .bye{margin:0;max-width:none;font-size:18px;line-height:1.4}
-  .about .bye{flex:none;margin-inline-start:auto}
+  body{display:flex;flex-direction:column;min-height:100vh}
+  main{flex:1;display:flex}
+  .grid{flex:1;width:100%;grid-template-rows:auto 1fr}
+  .about,.about.about{grid-column:1;align-self:center;padding-block:14px 16px}
+  .about h2{font-size:clamp(25px,4vh,36px);line-height:1.2}
+  .about p{margin:clamp(3px,.8vh,8px) 0 0;max-width:none;font-size:clamp(18px,2.75vh,24px);line-height:1.4}
+  .about .bye{margin-top:clamp(5px,1.2vh,12px);max-width:none;font-size:clamp(19px,2.75vh,24px)}
 }
-@media(min-width:861px) and (max-width:1200px){.hero.hero{--u:clamp(.54px,.09vh,.68px)}}
-@media(min-width:861px) and (max-width:1000px){.hero.hero{--u:.52px;padding-bottom:calc(var(--u)*440)}h1{font-size:50px}h1 span{font-size:27px}}
+@media(min-width:861px) and (max-width:1200px){.hero.hero{--u:clamp(.5px,.078vh,.64px)}.hero::after{top:70px;width:690px}}
+@media(min-width:861px) and (max-width:1000px){.hero.hero{--u:.5px;padding-bottom:calc(var(--u)*380)}h1{font-size:50px}h1 span{font-size:27px}}
 </style>
 </head>
 <body>
@@ -217,14 +221,16 @@ var API =
     fill('psaga', [], 'טוען את הרשימה'); fill('role', [], 'טוען את הרשימה');
     go.disabled = true; show('form', ''); el('retry').hidden = true;
     if (!API.trim()) { show('form', 'עוד לא הודבקה כתובת הסקריפט בקובץ index.html'); return; }
-    fetch(API.trim()).then(function (r) { return r.json(); }).then(function (r) {
+    var step = 1; // 1: אין חיבור או שהסקריפט לא פתוח לכולם, 2: התשובה לא מהסקריפט המעודכן, 3: הסקריפט לא הצליח לקרוא את הגיליון
+    fetch(API.trim()).then(function (r) { step = 2; return r.json(); }).then(function (r) {
+      step = 3;
       if (!r.ok) throw 0;
       fill('psaga', r.psagot, 'בחירה מהרשימה'); fill('role', r.roles, 'בחירה מהרשימה');
       if (r.zoom) { el('zoom').href = r.zoom; el('zoom').hidden = false; el('zoom-t').hidden = true; }
       go.disabled = false;
     }).catch(function () {
       fill('psaga', [], 'הרשימה לא נטענה'); fill('role', [], 'הרשימה לא נטענה');
-      show('form', LOST); el('retry').hidden = false;
+      show('form', LOST + ' (קוד ' + step + ')'); el('retry').hidden = false;
     });
   }
   el('retry').addEventListener('click', load);
